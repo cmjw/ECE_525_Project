@@ -71,28 +71,3 @@ const REVIEW_SECTIONS = [
       ],
     },
   ]
-  
-  export default function ReviewMaterial() {
-    return (
-      <main className="guide">
-        <p className="lede">
-          Essential linear algebra and transformer concepts behind how BiomedCLIP encodes chest X-rays, processes clinical indications, and computes attention maps.
-        </p>
-  
-        {REVIEW_SECTIONS.map((section) => (
-          <section key={section.title}>
-            <h2 className="section-title">{section.title}</h2>
-            <p>{section.summary}</p>
-            <ul>
-              {section.items.map(({ term, detail }) => (
-                <li key={term} style={{ marginBottom: '0.75rem' }}>
-                  <strong>{term}:</strong> {detail}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </main>
-    )
-  }
-  
