@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Heatmap from './Heatmap'
 import Predictions from './Predictions'
 import TokenChips from './TokenChips'
+import { REVIEW_SECTIONS } from './ReviewMaterial'
 
 const VIDEOS = [
   { title: 'Vision Transformer Patches', src: '/videos/vision_transformer_patches.mp4' },
@@ -135,6 +136,9 @@ export default function App() {
           <button className="seg-button" aria-pressed={showGuide} onClick={() => setShowGuide(true)}>
             How it works
           </button>
+          <button className="seg-button" aria-pressed={showReview} onClick={() => setActiveTab(true)}>
+            Review Material
+          </button>
         </div>
       </header>
 
@@ -155,6 +159,25 @@ export default function App() {
             <img className="guide-media" src="/classification.png" alt="Diagram of the classification stage" />
           </section>
         </main>
+      ) : showReview ? (
+        <main className="review">
+          <p className="lede">Essential linear algebra and transformer concepts behind how BiomedCLIP encodes and processes medical data.</p>
+          {REVIEW_SECTIONS.map((section) => (
+            <section key={section.title}>
+              <h2 className="section-title">{section.title}</h2>
+              <p>{section.summary}</p>
+              <ul>
+                {section.items.map(({ term, detail }) => (
+                  <li key={term} style={{ marginBottom: '0.75rem' }}>
+                    <strong>{term}:</strong> {detail}
+                  </li>
+                ))}
+              </ul>
+            </section>
+        ))}
+        </main>
+    )
+  }
       ) : (
         <>
           <main className="workspace">
