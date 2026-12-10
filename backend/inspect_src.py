@@ -9,19 +9,19 @@ HERE = Path(__file__).parent
 
 # (id, title, what it does, file, function or Class.method)
 STAGES = [
-    ("load", "Pretrained encoders", "Loads BiomedCLIP from Microsoft. Both encoders remain frozen, their weights are unchanged..",
+    ("load", "Pretrained encoders", "Loads BiomedCLIP from Microsoft. Both encoders remain frozen, their weights are unchanged.",
      "features.py", "Extractor.__init__"),
     ("image", "Image encoder", "Pads the image to a square, resizes it, and turns it into 197 tokens (1 class token and 14 x 14 patches), each 768 numbers long.",
      "features.py", "Extractor.image_tokens"),
-    ("text", "Text encoder", "Cleans the indication and turns it into 64 word-piece tokens, each 768 numbers long.",
+    ("text", "Text encoder", "Cleans the indication text and turns it into 64 word-piece tokens, each 768 numbers long.",
      "features.py", "Extractor.text_tokens"),
-    ("arch", "Fusion head: layout", "The part we trained. Reduces both token sets to 256 numbers, adds a modality tag and a [fusion CLS] token, and stacks the attention layers.",
+    ("arch", "Fusion head: layout", "The custom trained fusion head. Reduces both token sets to 256 numbers, adds a modality tag and a [fusion CLS] token, and stacks the attention layers.",
      "fusion.py", "FusionClassifier.__init__"),
     ("fusion", "Fusion head: forward pass", "Joins the [fusion CLS], image and text tokens into one sequence, hides masked tokens, runs the layers, and scores each label from [fusion CLS].",
      "fusion.py", "FusionClassifier.forward"),
     ("layer", "One attention layer", "Every token looks at every unmasked token. The attention weights it returns are what the heatmaps show.",
      "fusion.py", "FusionLayer.forward"),
-    ("data", "Training data: two domains", "One table for both domains. A mask records which labels belong to each row, so a skin photo is never scored on chest labels.",
+    ("data", "Training data for two domains", "One table is used for both domains. A mask records which labels belong to each row, so a skin photo is never scored on chest labels.",
      "NB", ("# One table for both domains", None, None)),
     ("train", "Training: masked loss", "Weights rare findings higher, randomly hides the image or the text, and counts only the labels of each row's own domain in the loss.",
      "NB", ("# Train", "pos = (Y[tr]", "total += loss.item()")),

@@ -3,7 +3,7 @@ import Heatmap from './Heatmap'
 import Predictions from './Predictions'
 import TokenChips from './TokenChips'
 import Samples from './Samples'
-
+import CodeView from './CodeView'
 
 const VIDEOS = [
   { title: 'Vision Transformer Patches', src: '/videos/vision_transformer_patches.mp4' },
@@ -110,8 +110,13 @@ export default function App() {
   const [selected, setSelected] = useState(null) // clicked word index; null = overall map
   const [status, setStatus] = useState(IDLE)
   const [testPattern, setTestPattern] = useState(false)
-  const [showGuide, setShowGuide] = useState(false)
-  const [showReview, setShowReview] = useState(false)
+
+  const [page, setPage] = useState('viewer') // 'viewer' | 'guide' | 'code' | 'review'
+  const showGuide = page === 'guide'
+  const showReview = page === 'review'
+  const showCode = page === 'code'
+  const [run, setRun] = useState(null) // facts about the last model call, for the Inspect code page
+
   const [mask, setMask] = useState(emptyMask)
   const [tool, setTool] = useState('off') // 'off' | 'draw' | 'erase'
   const [opacity, setOpacity] = useState(0.5)
@@ -166,6 +171,7 @@ export default function App() {
       body.append('domain', domain)
       body.append('patch_mask', mask.map((m) => (m ? '1' : '0')).join(''))
       try {
+        const t0 = performance.now()
         const res = await fetch('/api/predict', { method: 'POST', body, signal: ctrl.signal })
         if (!res.ok) {
           const detail = (await res.json().catch(() => null))?.detail
@@ -178,6 +184,7 @@ export default function App() {
         }
         const data = await res.json()
         setResult(data)
+        setRun({ ms: Math.round(performance.now() - t0), name: file.name, bytes: file.size, domain, masked: mask.filter(Boolean).length })
         setSelected((s) => (s !== null && s < data.tokens.length ? s : null))
         setStatus(IDLE)
       } catch (e) {
@@ -232,19 +239,17 @@ export default function App() {
           </p>
         </div>
         <div className="seg" role="group" aria-label="Page">
-          <button className="seg-button" aria-pressed={!showGuide && !showReview} onClick={() => {setShowGuide(false) ; setShowReview(false)}}>
-            Viewer
-          </button>
-          <button className="seg-button" aria-pressed={showGuide && !showReview} onClick={() => {setShowGuide(true) ; setShowReview(false)}}>
-            How it works
-          </button>
-          <button className="seg-button" aria-pressed={showReview && !showGuide} onClick={() => {setShowReview(true) ; setShowGuide(false)}}>
-            Linear Algebra & Transformer Review
-          </button>
+          {[['viewer', 'Viewer'], ['guide', 'How it works'], ['code', 'Inspect code'], ['review', 'Linear Algebra & Transformer Review']].map(([id, label]) => (
+            <button key={id} className="seg-button" aria-pressed={page === id} onClick={() => setPage(id)}>
+              {label}
+            </button>
+          ))}
         </div>
       </header>
 
-      {showGuide ? (
+      {showCode ? (
+        <CodeView result={result} run={run} />
+      ) : showGuide ? (
         <main className="guide">
           <p className="lede">The following are short animations of each stage for the architecture, from the image patches to the final classification.</p>
           {VIDEOS.map(({ title, src }) => (
