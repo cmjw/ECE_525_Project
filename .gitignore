@@ -4,3 +4,5 @@ tok
 frontend/package-lock.json
 openi_biomedclip_feats.pt
 pad_biomedclip_feats.pt
+backend/fusion-old-cxr-only.pt
+backend/fusion.pt
