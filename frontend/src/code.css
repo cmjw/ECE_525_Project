@@ -29,6 +29,21 @@
   font-size: 0.875rem;
 }
 
+.stage-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.stage-content > * {
+  min-width: 0;
+}
+
+.stage-content .guide-media {
+  margin: 0;
+}
+
 .facts {
   display: flex;
   flex-wrap: wrap;
@@ -55,7 +70,7 @@
 
 .src {
   max-height: 28rem;
-  margin: 10px 0 0;
+  margin: 0;
   padding: 12px;
   overflow: auto;
   background: var(--surface);
@@ -64,4 +79,10 @@
   font-family: ui-monospace, Consolas, 'Courier New', monospace;
   font-size: 0.8125rem;
   line-height: 1.45;
+}
+
+@media (max-width: 760px) {
+  .stage-content {
+    grid-template-columns: 1fr;
+  }
 }

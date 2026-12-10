@@ -5,13 +5,6 @@ import TokenChips from './TokenChips'
 import Samples from './Samples'
 import CodeView from './CodeView'
 
-const VIDEOS = [
-  { title: 'Vision Transformer Patches', src: '/videos/vision_transformer_patches.mp4' },
-  { title: 'Vision Transformer Embeddings', src: '/videos/vision_transformer_embedding.mp4' },
-  { title: 'Tokenization', src: '/videos/tokenization.mp4' },
-  { title: 'Multimodal Transformer', src: '/videos/multimodal_transformer.mp4' },
-]
-
 const REVIEW_SECTIONS = [
     {
       title: '1. Linear Algebra Foundations',
@@ -252,9 +245,8 @@ export default function App() {
   const [status, setStatus] = useState(IDLE)
   const [testPattern, setTestPattern] = useState(false)
 
-  const [page, setPage] = useState('viewer') // 'viewer' | 'guide' | 'code' | 'learn'
-  const showGuide = page === 'guide'
-  const showCode = page === 'code'
+  const [page, setPage] = useState('viewer') // 'viewer' | 'pipeline' | 'learn'
+  const showPipeline = page === 'pipeline'
   const showLearn = page === 'learn'
   const [run, setRun] = useState(null) // facts about the last model call, for the Inspect code page
   const [attentionIndex, setAttentionIndex] = useState(0)
@@ -401,8 +393,7 @@ export default function App() {
           {[
             ['viewer', 'Viewer'],
             ['learn', 'Learn & quiz'],
-            ['guide', 'How it works'],
-            ['code', 'Inspect code'],
+            ['pipeline', 'How it works & code'],
           ].map(([id, label]) => (
             <button key={id} className="seg-button" aria-pressed={page === id} onClick={() => setPage(id)}>
               {label}
@@ -411,7 +402,7 @@ export default function App() {
         </div>
       </header>
 
-      {showCode ? (
+      {showPipeline ? (
         <CodeView result={result} run={run} />
       ) : showLearn ? (
         <main className="attention-page">
@@ -703,23 +694,6 @@ export default function App() {
                 )}
               </div>
             </form>
-          </section>
-        </main>
-      ) : showGuide ? (
-        <main className="guide">
-          <p className="lede">The following are short animations of each stage for the architecture, from the image patches to the final classification.</p>
-          {VIDEOS.map(({ title, src }) => (
-            <section key={title}>
-              <h2 className="section-title">{title}</h2>
-              <video className="guide-media" controls playsInline preload="metadata">
-                <source src={src} type="video/mp4" />
-                Your browser does not support MP4 video.
-              </video>
-            </section>
-          ))}
-          <section>
-            <h2 className="section-title">Classification</h2>
-            <img className="guide-media" src="/classification.png" alt="Diagram of the classification stage" />
           </section>
         </main>
       ) : (
