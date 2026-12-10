@@ -3,14 +3,10 @@ import os
 import threading
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from PIL import Image
+from service import RealService
+from inspect_src import stages
 
-# can set a MOCK environment variable to test with mock model.
-if os.getenv("MOCK", "").strip().strip('"') == "1":
-    from mock_service import MockService
-    service = MockService()
-else:
-    from service import RealService
-    service = RealService("fusion.pt")
+service = RealService("fusion.pt")
 
 app = FastAPI()
 lock = threading.Lock() 
@@ -40,3 +36,7 @@ def predict(image: UploadFile = File(...), text: str = Form(""),
             return service.predict(data, text[:2000], patches, words, domain)
         except ValueError as e:
             raise HTTPException(400, str(e))
+
+@app.get("/source")
+def source():
+    return stages()
