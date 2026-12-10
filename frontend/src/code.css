@@ -1,0 +1,67 @@
+.code {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 58rem;
+}
+
+.code .lede,
+.code .hint {
+  margin: 0;
+}
+
+.stage {
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+
+.stage .section-title {
+  margin-bottom: 2px;
+}
+
+.code .stage .hint {
+  margin-bottom: 12px;
+}
+
+.stage-meta {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin: 0 0 12px;
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.stage summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--bar);
+  font-weight: 700;
+}
+
+.src {
+  max-height: 28rem;
+  margin: 10px 0 0;
+  padding: 12px;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  font-family: ui-monospace, Consolas, 'Courier New', monospace;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}

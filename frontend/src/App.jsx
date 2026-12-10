@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import Heatmap from './Heatmap'
 import Predictions from './Predictions'
 import TokenChips from './TokenChips'
+import Samples from './Samples'
+import CodeView from './CodeView'
 
 const VIDEOS = [
   { title: 'Vision Transformer Patches', src: '/videos/vision_transformer_patches.mp4' },
@@ -9,6 +11,80 @@ const VIDEOS = [
   { title: 'Tokenization', src: '/videos/tokenization.mp4' },
   { title: 'Multimodal Transformer', src: '/videos/multimodal_transformer.mp4' },
 ]
+
+const REVIEW_SECTIONS = [
+    {
+      title: '1. Linear Algebra Foundations',
+      summary:
+        'Transformers operate entirely on vectors and matrices. Understanding three core operations explains how image patches and clinical text are compared.',
+      items: [
+        {
+          term: 'Embeddings (Vectors)',
+          detail:
+            'Each image patch (14×14 grid = 196 patches) and each text token is projected into a high-dimensional vector (e.g., d = 768) that encodes semantic features.',
+        },
+        {
+          term: 'Dot Product (Similarity)',
+          detail:
+            'Computed as a · b = Σ(aᵢ × bᵢ). When two vectors point in the same direction, their dot product is large—measuring how relevant an image patch is to a word.',
+        },
+        {
+          term: 'Matrix Multiplication (Linear Projections)',
+          detail:
+            'Multiplying an input matrix X by learned weight matrices (W_Q, W_K, W_V) rotates and scales embeddings into specialized subspaces for querying and matching.',
+        },
+        {
+          term: 'Softmax (Probability Normalization)',
+          detail:
+            'Converts raw dot-product scores into positive weights that sum to 1: softmax(zᵢ) = exp(zᵢ) / Σ exp(zⱼ). These weights form the attention heatmap.',
+        },
+      ],
+    },
+    {
+      title: '2. Scaled Dot-Product Attention',
+      summary:
+        'Every attention layer transforms input embeddings into three distinct roles—Queries, Keys, and Values—to route information across tokens.',
+      items: [
+        {
+          term: 'Query (Q), Key (K), and Value (V)',
+          detail:
+            'Q = XW_Q ("what am I looking for?"), K = XW_K ("what information do I contain?"), and V = XW_V ("what content do I pass forward if selected?").',
+        },
+        {
+          term: 'The Attention Equation',
+          detail:
+            'Attention(Q, K, V) = softmax((Q Kᵀ) / √dₖ) V. Multiplying Q by Kᵀ computes all pairwise similarity scores at once.',
+        },
+        {
+          term: 'Why Scale by √dₖ?',
+          detail:
+            'As vector dimension dₖ grows, dot products grow large in magnitude, pushing softmax into flat regions with near-zero gradients. Dividing by √dₖ stabilizes training.',
+        },
+      ],
+    },
+    {
+      title: '3. Multi-Head & Multimodal Attention',
+      summary:
+        'Instead of running one large attention operation, the model splits embeddings into multiple parallel "heads" and fuses vision with text.',
+      items: [
+        {
+          term: 'Parallel Attention Heads',
+          detail:
+            'If d_model = 768 and there are 12 heads, each head operates on dₖ = 64 dimensions. One head can track anatomical boundaries while another tracks opacities or texture.',
+        },
+        {
+          term: 'Concatenation & Output Projection',
+          detail:
+            'Outputs from all heads are concatenated back to 768 dimensions and multiplied by W_O: MultiHead(Q, K, V) = Concat(head₁, …, headₕ)W_O.',
+        },
+        {
+          term: 'Cross-Modal Fusion (BiomedCLIP)',
+          detail:
+            'Vision Transformer patch embeddings and clinical text token embeddings are projected into a shared space, allowing word queries ("pleural effusion") to highlight matching X-ray regions.',
+        },
+      ],
+    },
+  ]
 
 const TOOLS = [
   { id: 'off', label: 'View' },
@@ -34,13 +110,22 @@ export default function App() {
   const [selected, setSelected] = useState(null) // clicked word index; null = overall map
   const [status, setStatus] = useState(IDLE)
   const [testPattern, setTestPattern] = useState(false)
-  const [showGuide, setShowGuide] = useState(false)
+
+  const [page, setPage] = useState('viewer') // 'viewer' | 'guide' | 'code' | 'review'
+  const showGuide = page === 'guide'
+  const showReview = page === 'review'
+  const showCode = page === 'code'
+  const [run, setRun] = useState(null) // facts about the last model call, for the Inspect code page
+
   const [mask, setMask] = useState(emptyMask)
   const [tool, setTool] = useState('off') // 'off' | 'draw' | 'erase'
   const [opacity, setOpacity] = useState(0.5)
+  const [manifest, setManifest] = useState(null)
+  const [domain, setDomain] = useState('cxr')
+  const [sampleId, setSampleId] = useState(null)
 
   // Process file upload
-  const onFile = (f) => {
+  const onFile = (f, sid = null) => {
     if (!f) return
     if (!/^image\/(png|jpeg)$/.test(f.type)) {
       setStatus({ state: 'error', message: 'Use a PNG or JPEG image.' })
@@ -48,10 +133,31 @@ export default function App() {
     }
     if (imageUrl) URL.revokeObjectURL(imageUrl)
     setFile(f)
+    setSampleId(sid)
     setImageUrl(URL.createObjectURL(f))
     setMask(emptyMask())
     setSelected(null)
     setStatus(IDLE)
+  }
+
+    useEffect(() => {
+    fetch('/samples/manifest.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setManifest)
+      .catch(() => {})
+  }, [])
+
+  const pickImage = async (s) => {
+    try {
+      const res = await fetch(s.src)
+      if (!res.ok || !(res.headers.get('content-type') || '').startsWith('image/')) throw new Error('missing')
+      const type = /\.png$/i.test(s.src) ? 'image/png' : 'image/jpeg'
+      onFile(new File([await res.blob()], s.src.split('/').pop(), { type }), s.id)
+      const t = manifest.texts.find((x) => x.id === s.text)
+      if (t) setText(t.text)
+    } catch {
+      setStatus({ state: 'error', message: 'Could not load that example image.' })
+    }
   }
 
   useEffect(() => {
@@ -62,8 +168,10 @@ export default function App() {
       const body = new FormData()
       body.append('image', file)
       body.append('text', text)
+      body.append('domain', domain)
       body.append('patch_mask', mask.map((m) => (m ? '1' : '0')).join(''))
       try {
+        const t0 = performance.now()
         const res = await fetch('/api/predict', { method: 'POST', body, signal: ctrl.signal })
         if (!res.ok) {
           const detail = (await res.json().catch(() => null))?.detail
@@ -76,6 +184,7 @@ export default function App() {
         }
         const data = await res.json()
         setResult(data)
+        setRun({ ms: Math.round(performance.now() - t0), name: file.name, bytes: file.size, domain, masked: mask.filter(Boolean).length })
         setSelected((s) => (s !== null && s < data.tokens.length ? s : null))
         setStatus(IDLE)
       } catch (e) {
@@ -91,7 +200,7 @@ export default function App() {
       clearTimeout(timer)
       ctrl.abort()
     }
-  }, [file, text, mask])
+  }, [file, text, mask, domain])
 
   const maskedCount = mask.filter(Boolean).length
   const map = result && (selected === null ? result.image_attention : result.token_attention[selected])
@@ -124,21 +233,23 @@ export default function App() {
         <div>
           <h1 className="title">Multimodal Medical Attention Visualizer</h1>
           <p className="lede">
-            ECE 425/525 Project by Tatiana Rastoskueva, Kaycee Ridenhour, and Charlotte White.
-            Uses a multimodal model, BiomedCLIP, which we pretrained on chest x-rays from the Open-i dataset with a trained fusion head, to visualize and demonstrate attention in medical findings prediction.
+           ECE 425/525 Project by Tatiana Rastoskueva, Kaycee Ridenhour, and Charlotte White.
+            Uses BiomedCLIP, a pretrained biomedical image and text model, with a custom fusion head trained on chest
+            X-rays (Open-i) and skin lesions (PAD-UFES-20), to demonstrate visual and textual attention when it predicts medical findings.
           </p>
         </div>
         <div className="seg" role="group" aria-label="Page">
-          <button className="seg-button" aria-pressed={!showGuide} onClick={() => setShowGuide(false)}>
-            Viewer
-          </button>
-          <button className="seg-button" aria-pressed={showGuide} onClick={() => setShowGuide(true)}>
-            How it works
-          </button>
+          {[['viewer', 'Viewer'], ['guide', 'How it works'], ['code', 'Inspect code'], ['review', 'Linear Algebra & Transformer Review']].map(([id, label]) => (
+            <button key={id} className="seg-button" aria-pressed={page === id} onClick={() => setPage(id)}>
+              {label}
+            </button>
+          ))}
         </div>
       </header>
 
-      {showGuide ? (
+      {showCode ? (
+        <CodeView result={result} run={run} />
+      ) : showGuide ? (
         <main className="guide">
           <p className="lede">The following are short animations of each stage for the architecture, from the image patches to the final classification.</p>
           {VIDEOS.map(({ title, src }) => (
@@ -155,7 +266,24 @@ export default function App() {
             <img className="guide-media" src="/classification.png" alt="Diagram of the classification stage" />
           </section>
         </main>
-      ) : (
+      ) : (  showReview ? (   
+        <main className="review">
+          <p className="lede">Essential linear algebra and transformer concepts behind how BiomedCLIP encodes and processes data.</p>
+          {REVIEW_SECTIONS.map((section) => (
+          <section key={section.title}>
+            <h2 className="section-title">{section.title}</h2>
+            <p>{section.summary}</p>
+            <ul>
+              {section.items.map(({ term, detail }) => (
+                <li key={term} style={{ marginBottom: '0.75rem' }}>
+                  <strong>{term}:</strong> {detail}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </main>
+    ) : (
         <>
           <main className="workspace">
             <section className="viewer" aria-label="X-ray viewer">
@@ -231,6 +359,14 @@ export default function App() {
             <section className="side" aria-label="Inputs and results">
               {result?.mock && <p className="banner">Mock model is on: scores and maps are random.</p>}
 
+              <Samples
+                manifest={manifest}
+                domain={domain}
+                onDomain={setDomain}
+                imageId={sampleId}
+                onImage={pickImage}
+              />
+
               <div>
                 <label className="section-title" htmlFor="indication">
                   Clinical indication
@@ -277,7 +413,7 @@ export default function App() {
             {raw && <pre className="raw">{JSON.stringify(raw, null, 2)}</pre>}
           </details>
         </>
-      )}
+      ))}
 
       <footer className="colophon">ECE 425/525 Project. Tatiana Rastoskueva, Kaycee Ridenhour, and Charlotte White.</footer>
     </div>

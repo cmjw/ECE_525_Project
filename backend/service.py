@@ -21,6 +21,7 @@ class RealService:
         ck = torch.load(weights, map_location="cpu")
         cfg = ck["cfg"]
         self.labels = ck["labels"]
+        self.domains = ck.get("domains") or {l: "cxr" for l in self.labels}  # medical domain
         self.net = FusionClassifier(len(self.labels), d=cfg["d"], heads=cfg["heads"], layers=cfg["layers"])
         self.net.load_state_dict(ck["state"])
         self.net.eval()
@@ -33,15 +34,17 @@ class RealService:
         return self._img[1]
 
     @torch.no_grad()
-    def predict(self, data, text, patch_mask=None, word_mask=None):
+    def predict(self, data, text, patch_mask=None, word_mask=None, domain=""):
+        shown = [l for l in self.labels if not domain or self.domains[l] == domain]
+        if not shown:
+            raise ValueError(f"Unknown domain: {domain}")
+        
         patch_mask, word_mask = patch_mask or [], word_mask or []
         img = self._image_tokens(data)
         txt, ids = self.ext.text_tokens(text)
         toks = self.ext.tokenizer.tokenizer.convert_ids_to_tokens(ids[0].tolist())
 
         # the BERT tokenizer splits some tokens with "##" when they are not in its vocabulary.
-        # test a phrase on the raw tokenizer: .venv\Scripts\python -c "from open_clip import get_tokenizer; 
-        # t=get_tokenizer('hf-hub:microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224'); print(t.tokenizer.tokenize('cardiomegaly pneumothorax shortness of breath'))"
         # Merge them back together
         keep = [j for j, t in enumerate(toks) if t not in SPECIAL]
         words = []  
@@ -69,7 +72,7 @@ class RealService:
         scores = np.array(norm([max(w[0, T0 + j] for j in js) for _, js in words])) * keep_word
         return {
             "mock": False,
-            "probs": dict(zip(self.labels, logits.sigmoid()[0].tolist())),
+            "probs": {l: p for l, p in zip(self.labels, logits.sigmoid()[0].tolist()) if l in shown},
             "image_attention": (np.array(norm(w[0, 2:2 + NP])) * keep_patch).tolist(),
             "tokens": [{"token": t, "score": float(s)} for (t, _), s in zip(words, scores)],
             "token_attention": [(np.array(norm(np.mean([w[T0 + j, 2:2 + NP] for j in js], axis=0))) * keep_patch).tolist()
