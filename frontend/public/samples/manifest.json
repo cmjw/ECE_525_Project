@@ -1,0 +1,184 @@
+{
+  "domains": [
+    {
+      "id": "cxr",
+      "label": "Chest X-ray"
+    },
+    {
+      "id": "skin",
+      "label": "Skin lesion"
+    }
+  ],
+  "images": [
+    {
+      "id": "cxr-1",
+      "domain": "cxr",
+      "title": "Normal",
+      "src": "/samples/cxr/cxr_1.jpg",
+      "text": "cxr-t1",
+      "truth": "normal"
+    },
+    {
+      "id": "cxr-2",
+      "domain": "cxr",
+      "title": "Post-op dyspnea",
+      "src": "/samples/cxr/cxr_2.jpg",
+      "text": "cxr-t2",
+      "truth": "opacity, pulmonary atelectasis"
+    },
+    {
+      "id": "cxr-3",
+      "domain": "cxr",
+      "title": "Cardiomegaly",
+      "src": "/samples/cxr/cxr_3.jpg",
+      "text": "cxr-t3",
+      "truth": "cardiomegaly, pulmonary atelectasis"
+    },
+    {
+      "id": "cxr-4",
+      "domain": "cxr",
+      "title": "Calcinosis",
+      "src": "/samples/cxr/cxr_4.jpg",
+      "text": "cxr-t4",
+      "truth": "opacity, calcinosis"
+    },
+    {
+      "id": "cxr-5",
+      "domain": "cxr",
+      "title": "Pulmonary atelectasis",
+      "src": "/samples/cxr/cxr_5.jpg",
+      "text": "cxr-t5",
+      "truth": "opacity, pulmonary atelectasis"
+    },
+    {
+      "id": "cxr-6",
+      "domain": "cxr",
+      "title": "Calcified granuloma",
+      "src": "/samples/cxr/cxr_6.jpg",
+      "text": "cxr-t6",
+      "truth": "calcified granuloma"
+    },
+    {
+      "id": "skin-7",
+      "domain": "skin",
+      "title": "Actinic keratosis",
+      "src": "/samples/skin/skin_7.jpg",
+      "text": "skin-t7",
+      "truth": "actinic keratosis"
+    },
+    {
+      "id": "skin-8",
+      "domain": "skin",
+      "title": "Basal cell carcinoma",
+      "src": "/samples/skin/skin_8.jpg",
+      "text": "skin-t8",
+      "truth": "basal cell carcinoma"
+    },
+    {
+      "id": "skin-9",
+      "domain": "skin",
+      "title": "Melanoma",
+      "src": "/samples/skin/skin_9.jpg",
+      "text": "skin-t9",
+      "truth": "melanoma"
+    },
+    {
+      "id": "skin-10",
+      "domain": "skin",
+      "title": "Nevus",
+      "src": "/samples/skin/skin_10.jpg",
+      "text": "skin-t10",
+      "truth": "nevus"
+    },
+    {
+      "id": "skin-11",
+      "domain": "skin",
+      "title": "Squamous cell carcinoma",
+      "src": "/samples/skin/skin_11.jpg",
+      "text": "skin-t11",
+      "truth": "squamous cell carcinoma"
+    },
+    {
+      "id": "skin-12",
+      "domain": "skin",
+      "title": "Seborrheic keratosis",
+      "src": "/samples/skin/skin_12.jpg",
+      "text": "skin-t12",
+      "truth": "seborrheic keratosis"
+    }
+  ],
+  "texts": [
+    {
+      "id": "cxr-t1",
+      "domain": "cxr",
+      "label": "Pre-op screening",
+      "text": "Routine pre-operative screening. No cough, fever or chest pain."
+    },
+    {
+      "id": "cxr-t2",
+      "domain": "cxr",
+      "label": "Post-op dyspnea",
+      "text": "Shortness of breath and cough two days after abdominal surgery."
+    },
+    {
+      "id": "cxr-t3",
+      "domain": "cxr",
+      "label": "Chest pain, edema",
+      "text": "Chest pain and leg swelling. History of hypertension."
+    },
+    {
+      "id": "cxr-t4",
+      "domain": "cxr",
+      "label": "Positive PPD",
+      "text": "Positive PPD skin test. Evaluate for prior tuberculosis exposure."
+    },
+    {
+      "id": "cxr-t5",
+      "domain": "cxr",
+      "label": "Cough, low O2",
+      "text": "Cough and low oxygen saturation. Rule out pneumonia."
+    },
+    {
+      "id": "cxr-t6",
+      "domain": "cxr",
+      "label": "Cancer staging",
+      "text": "Throat cancer. Evaluate for lung metastases."
+    },
+    {
+      "id": "skin-t7",
+      "domain": "skin",
+      "label": "68 y, forearm",
+      "text": "68-year-old patient with a skin lesion on the forearm. Itches: yes. Has grown: no. Hurts: no. Has changed: yes. Bleeds: no. Raised: no."
+    },
+    {
+      "id": "skin-t8",
+      "domain": "skin",
+      "label": "71 y, ear",
+      "text": "71-year-old patient with a skin lesion on the ear. Itches: yes. Has grown: unknown. Hurts: yes. Has changed: unknown. Bleeds: yes. Raised: no."
+    },
+    {
+      "id": "skin-t9",
+      "domain": "skin",
+      "label": "63 y, back",
+      "text": "63-year-old patient with a skin lesion on the back. Itches: no. Has grown: unknown. Hurts: no. Has changed: unknown. Bleeds: no. Raised: no."
+    },
+    {
+      "id": "skin-t10",
+      "domain": "skin",
+      "label": "26 y, back",
+      "text": "26-year-old patient with a skin lesion on the back. Itches: no. Has grown: yes. Hurts: no. Has changed: no. Bleeds: no. Raised: yes."
+    },
+    {
+      "id": "skin-t11",
+      "domain": "skin",
+      "label": "77 y, ear",
+      "text": "77-year-old patient with a skin lesion on the ear. Itches: no. Has grown: yes. Hurts: no. Has changed: no. Bleeds: no. Raised: yes."
+    },
+    {
+      "id": "skin-t12",
+      "domain": "skin",
+      "label": "53 y, chest",
+      "text": "53-year-old patient with a skin lesion on the chest. Itches: yes. Has grown: no. Hurts: no. Has changed: no. Bleeds: no. Raised: yes."
+    }
+  ]
+}

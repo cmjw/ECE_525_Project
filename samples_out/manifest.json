@@ -21,7 +21,7 @@
     {
       "id": "cxr-2",
       "domain": "cxr",
-      "title": "Opacity",
+      "title": "Post-op dyspnea",
       "src": "/samples/cxr/cxr_2.jpg",
       "text": "cxr-t2",
       "truth": "opacity, pulmonary atelectasis"
