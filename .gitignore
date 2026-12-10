@@ -3,3 +3,4 @@ tok
 /frontend/node_modules
 frontend/package-lock.json
 openi_biomedclip_feats.pt
+pad_biomedclip_feats.pt
