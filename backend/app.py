@@ -21,7 +21,7 @@ def health():
 
 @app.post("/predict")
 def predict(image: UploadFile = File(...), text: str = Form(""),
-            patch_mask: str = Form(""), word_mask: str = Form("")):
+            patch_mask: str = Form(""), word_mask: str = Form(""), domain: str = Form("")):  # choose domain: lung/skin diagnosis
     data = image.file.read()
     try:
         img = Image.open(io.BytesIO(data))
@@ -36,4 +36,7 @@ def predict(image: UploadFile = File(...), text: str = Form(""),
     except ValueError:
         raise HTTPException(400, "Bad mask")
     with lock:
-        return service.predict(data, text[:2000], patches, words)
+        try:
+            return service.predict(data, text[:2000], patches, words, domain)
+        except ValueError as e:
+            raise HTTPException(400, str(e))

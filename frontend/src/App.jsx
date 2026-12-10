@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Heatmap from './Heatmap'
 import Predictions from './Predictions'
 import TokenChips from './TokenChips'
+import Samples from './Samples'
 
 
 const VIDEOS = [
@@ -114,9 +115,12 @@ export default function App() {
   const [mask, setMask] = useState(emptyMask)
   const [tool, setTool] = useState('off') // 'off' | 'draw' | 'erase'
   const [opacity, setOpacity] = useState(0.5)
+  const [manifest, setManifest] = useState(null)
+  const [domain, setDomain] = useState('cxr')
+  const [sampleId, setSampleId] = useState(null)
 
   // Process file upload
-  const onFile = (f) => {
+  const onFile = (f, sid = null) => {
     if (!f) return
     if (!/^image\/(png|jpeg)$/.test(f.type)) {
       setStatus({ state: 'error', message: 'Use a PNG or JPEG image.' })
@@ -124,10 +128,31 @@ export default function App() {
     }
     if (imageUrl) URL.revokeObjectURL(imageUrl)
     setFile(f)
+    setSampleId(sid)
     setImageUrl(URL.createObjectURL(f))
     setMask(emptyMask())
     setSelected(null)
     setStatus(IDLE)
+  }
+
+    useEffect(() => {
+    fetch('/samples/manifest.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setManifest)
+      .catch(() => {})
+  }, [])
+
+  const pickImage = async (s) => {
+    try {
+      const res = await fetch(s.src)
+      if (!res.ok || !(res.headers.get('content-type') || '').startsWith('image/')) throw new Error('missing')
+      const type = /\.png$/i.test(s.src) ? 'image/png' : 'image/jpeg'
+      onFile(new File([await res.blob()], s.src.split('/').pop(), { type }), s.id)
+      const t = manifest.texts.find((x) => x.id === s.text)
+      if (t) setText(t.text)
+    } catch {
+      setStatus({ state: 'error', message: 'Could not load that example image.' })
+    }
   }
 
   useEffect(() => {
@@ -138,6 +163,7 @@ export default function App() {
       const body = new FormData()
       body.append('image', file)
       body.append('text', text)
+      body.append('domain', domain)
       body.append('patch_mask', mask.map((m) => (m ? '1' : '0')).join(''))
       try {
         const res = await fetch('/api/predict', { method: 'POST', body, signal: ctrl.signal })
@@ -167,7 +193,7 @@ export default function App() {
       clearTimeout(timer)
       ctrl.abort()
     }
-  }, [file, text, mask])
+  }, [file, text, mask, domain])
 
   const maskedCount = mask.filter(Boolean).length
   const map = result && (selected === null ? result.image_attention : result.token_attention[selected])
@@ -201,7 +227,7 @@ export default function App() {
           <h1 className="title">Multimodal Medical Attention Visualizer</h1>
           <p className="lede">
             ECE 425/525 Project by Tatiana Rastoskueva, Kaycee Ridenhour, and Charlotte White.
-            Uses a multimodal model, BiomedCLIP, which we pretrained on chest x-rays from the Open-i dataset with a trained fusion head, to visualize and demonstrate attention in medical findings prediction.
+            (TODO fix me) Uses a multimodal model, BiomedCLIP, which we pretrained on chest x-rays from the Open-i dataset and with a trained fusion head, to visualize and demonstrate attention in medical findings prediction.
           </p>
         </div>
         <div className="seg" role="group" aria-label="Page">
@@ -326,6 +352,14 @@ export default function App() {
 
             <section className="side" aria-label="Inputs and results">
               {result?.mock && <p className="banner">Mock model is on: scores and maps are random.</p>}
+
+              <Samples
+                manifest={manifest}
+                domain={domain}
+                onDomain={setDomain}
+                imageId={sampleId}
+                onImage={pickImage}
+              />
 
               <div>
                 <label className="section-title" htmlFor="indication">
