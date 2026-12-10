@@ -1,0 +1,80 @@
+{
+  "image + text": {
+    "macro": {
+      "cxr": 0.7798676382253807,
+      "skin": 0.9156830350638071
+    },
+    "per_label": {
+      "normal": 0.8005279034690799,
+      "opacity": 0.834301614481409,
+      "cardiomegaly": 0.9153318077803203,
+      "calcinosis": 0.6520322085889569,
+      "pulmonary atelectasis": 0.7935574229691877,
+      "calcified granuloma": 0.6048856548856548,
+      "cicatrix": 0.7134473507712944,
+      "pleural effusion": 0.9248571428571428,
+      "actinic keratosis": 0.919901585565883,
+      "basal cell carcinoma": 0.9052007899934167,
+      "melanoma": 0.9744376278118609,
+      "nevus": 0.9423444976076555,
+      "squamous cell carcinoma": 0.8009017560512577,
+      "seborrheic keratosis": 0.9513119533527696
+    }
+  },
+  "image only": {
+    "macro": {
+      "cxr": 0.7787975726612056,
+      "skin": 0.9040407732620325
+    },
+    "per_label": {
+      "normal": 0.8005580693815988,
+      "opacity": 0.8345156555772993,
+      "cardiomegaly": 0.9160640732265446,
+      "calcinosis": 0.6512014314928425,
+      "pulmonary atelectasis": 0.7966386554621848,
+      "calcified granuloma": 0.5908004158004159,
+      "cicatrix": 0.7154594232059021,
+      "pleural effusion": 0.9251428571428572,
+      "actinic keratosis": 0.9055039183524695,
+      "basal cell carcinoma": 0.8872407834101382,
+      "melanoma": 0.9631901840490797,
+      "nevus": 0.9431419457735247,
+      "squamous cell carcinoma": 0.7750949216896061,
+      "seborrheic keratosis": 0.9500728862973762
+    }
+  },
+  "text only": {
+    "macro": {
+      "cxr": 0.5903081341902988,
+      "skin": 0.8025342826491784
+    },
+    "per_label": {
+      "normal": 0.5800603318250377,
+      "opacity": 0.6135029354207437,
+      "cardiomegaly": 0.6093363844393592,
+      "calcinosis": 0.5781569529652352,
+      "pulmonary atelectasis": 0.5506302521008403,
+      "calcified granuloma": 0.47928794178794176,
+      "cicatrix": 0.6035378940308519,
+      "pleural effusion": 0.7079523809523809,
+      "actinic keratosis": 0.8110533989429561,
+      "basal cell carcinoma": 0.7907546082949308,
+      "melanoma": 0.9263803680981595,
+      "nevus": 0.8374800637958533,
+      "squamous cell carcinoma": 0.7332107261509255,
+      "seborrheic keratosis": 0.7163265306122448
+    }
+  },
+  "split_sizes": {
+    "chest": [
+      2426,
+      520,
+      521
+    ],
+    "skin": [
+      1605,
+      364,
+      329
+    ]
+  }
+}
