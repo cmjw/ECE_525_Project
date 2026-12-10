@@ -226,8 +226,9 @@ export default function App() {
         <div>
           <h1 className="title">Multimodal Medical Attention Visualizer</h1>
           <p className="lede">
-            ECE 425/525 Project by Tatiana Rastoskueva, Kaycee Ridenhour, and Charlotte White.
-            (TODO fix me) Uses a multimodal model, BiomedCLIP, which we pretrained on chest x-rays from the Open-i dataset and with a trained fusion head, to visualize and demonstrate attention in medical findings prediction.
+           ECE 425/525 Project by Tatiana Rastoskueva, Kaycee Ridenhour, and Charlotte White.
+            Uses BiomedCLIP, a pretrained biomedical image and text model, with a custom fusion head trained on chest
+            X-rays (Open-i) and skin lesions (PAD-UFES-20), to demonstrate visual and textual attention when it predicts medical findings.
           </p>
         </div>
         <div className="seg" role="group" aria-label="Page">
