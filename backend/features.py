@@ -17,7 +17,7 @@ def pad_square(img):
 
 class Extractor:
     def __init__(self):
-        self.model, self.preprocess = create_model_from_pretrained(HUB)
+        self.model, self.preprocess = create_model_from_pretrained(HUB)  # fetches weights and tokenizer from HF on first run
         self.tokenizer = get_tokenizer(HUB)
         self.model.eval()
 
