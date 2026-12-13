@@ -6,6 +6,10 @@ This project uses Microsoft's pretrained [BiomedCLIP architecture](https://huggi
 
 The backend was developed using Python, and the frontend was developed using FastAPI and React. The app has been tested on Windows x64 only and WSL, not on MacOS or Linux.
 
+## Application Preview
+
+![Multimodal Medical Attention Visualizer interface](docs/readme-screenshot.png)
+
 ## Dependencies and Installation
 
 ### Dependencies
