@@ -37,7 +37,7 @@ We have created a script to run the application from the command line. It will o
 Disclaimer: we have tested this on WSL (Windows Subsystem for Linux), but not MacOS or a Linux host.
 
 ```
-.\run.sh
+bash .\run.sh
 ```
 
 3. Interact with the web app, hosted at http://localhost:5173.
