@@ -15,7 +15,7 @@ The backend was developed using Python, and the frontend was developed using Fas
 
 ### How to Run via Script
 
-We have created a script to run the application from the command line. It will open another command window for the backend setup, and automatically launch the application in the browser.
+We recommend running manually via the steps below, but we have also created a script to run the application from the command line. It will open another command window for the backend setup, and automatically launch the application in the browser.
 
 #### Windows
 
